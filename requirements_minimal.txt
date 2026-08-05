@@ -1,0 +1,31 @@
+# WISER QAPINN Project — Minimal Requirements
+# Python 3.10 required
+# Install in this order to avoid version conflicts
+
+# Deep learning
+torch==2.5.1
+# Install with: pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu118
+
+# Quantum computing — pin exact versions
+qiskit==1.4.2
+qiskit-machine-learning==0.8.2
+qiskit-aer==0.15.1
+
+# Scientific computing
+numpy==2.2.6
+scipy==1.15.3
+
+# Visualisation
+matplotlib==3.10.8
+
+# Data handling and reporting
+pandas>=2.0
+tabulate
+tqdm
+psutil
+
+# Required for qc.draw(output='mpl') circuit diagrams
+pylatexenc==2.10
+
+# Optional — only needed if you use the classical grid's scikit-learn utilities
+scikit-learn
