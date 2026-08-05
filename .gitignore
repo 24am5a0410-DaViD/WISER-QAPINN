@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Model checkpoints
+*.pt
+
+# Generated outputs
+outputs/
+results/
+
+# Logs
+*.log
