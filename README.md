@@ -354,7 +354,8 @@ All supporting documents are in the repository root for easy access:
 | File | Description |
 |---|---|
 | `1. QAPINN_Technical_Report-06-08-2026.pdf` | Full technical report (15 pages) |
-| `WISER_PPT_Presentation` | Presentation slides (32 slides) |
+| `WISER_PPT_Presentation.pdf` | Presentation slides (32 slides) |
+| `Summary of Key Findings & Recommendations.pdf` | Key findings and recommendations summary |
 | `WISER_PINN.ipynb` | Main experiment notebook |
 
 Generated outputs (figures, CSVs, metrics) are saved to `outputs/` by the notebook automatically.
