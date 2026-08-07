@@ -349,24 +349,13 @@ Yes. Install the CPU build of PyTorch. Classical training slows down; quantum ti
 
 ## Documentation
 
-This repo includes more than just the notebook. Keep supporting documents under `docs/` and `reports/` so reviewers can find them without digging through code:
+All supporting documents are in the repository root for easy access:
 
-```
-docs/
-├── technical_report.pdf       # or .docx — the full write-up (Sections 1-13, references)
-├── presentation.pptx          # slide deck
-└── architecture/              # optional: circuit diagrams, architecture figures as standalone images
-    ├── fig1_architecture.png
-    └── fig2_vqc_circuit.png
+| File | Description |
+|---|---|
+| `1. QAPINN_Technical_Report-06-08-2026.pdf` | Full technical report (15 pages) |
+| `WISER_PPT_Presentation` | Presentation slides (32 slides) |
+| `WISER_PINN.ipynb` | Main experiment notebook |
 
-reports/
-└── (already in the structure above — CSV/JSON summary outputs land here from the notebook)
-```
-
-
-```
-
-
-
-
+Generated outputs (figures, CSVs, metrics) are saved to `outputs/` by the notebook automatically.
 
