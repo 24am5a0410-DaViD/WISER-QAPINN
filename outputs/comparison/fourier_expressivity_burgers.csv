@@ -1,0 +1,3 @@
+PDE,Model,Neurons/Qubits,Avg low-freq energy frac,Avg high-freq energy frac
+Burgers',Classical (final hidden layer),4,0.8358,0.1642
+Burgers',QAPINN (Qlayer),4,0.8577,0.1423

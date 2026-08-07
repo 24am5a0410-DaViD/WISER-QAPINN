@@ -1,0 +1,10 @@
+{
+  "model": "ClassicalPINN",
+  "hidden_dim": 20,
+  "epochs": 2000,
+  "lr": 0.001,
+  "trainable_params": 921,
+  "training_time_sec": 10.627773523330688,
+  "relative_l2_error": 0.0017348341743397254,
+  "pde_residual_final": 1.9499379050103016e-05
+}

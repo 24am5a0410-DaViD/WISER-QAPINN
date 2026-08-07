@@ -12,12 +12,14 @@ env/
 Thumbs.db
 .DS_Store
 
-# Model checkpoints
-*.pt
-
-# Generated outputs
-outputs/
-results/
-
 # Logs
 *.log
+
+# NOTE: Model checkpoints (*.pt) and outputs/ are intentionally NOT ignored.
+# The README promises reviewers can regenerate every figure from saved
+# checkpoints without retraining — that only works if these are committed.
+# If any individual checkpoint exceeds GitHub's 100MB file limit, track it
+# with Git LFS instead of ignoring it:
+#   git lfs install
+#   git lfs track "*.pt"
+#   git add .gitattributes

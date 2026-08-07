@@ -1,0 +1,5 @@
+PDE,Model,Width,Depth,Encoding,Entanglement,Params,Rel L2,PDE Res.,Train Time (s)
+Heat Eq.,Classical PINN,n=4,d=2,N/A,N/A,57,0.8991,0.0018006,0.18
+Heat Eq.,QAPINN,q=4,d=2,Ry,Linear,25,0.8571,0.00088728,4846.33
+Burgers' Eq.,Classical PINN,n=4,d=2,N/A,N/A,57,0.9197,0.0030889,0.13
+Burgers' Eq.,QAPINN,q=4,d=2,Ry,Linear,25,0.8909,0.00054093,4698.48

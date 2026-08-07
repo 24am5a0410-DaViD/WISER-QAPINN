@@ -1,0 +1,3 @@
+Model,Neurons/Qubits,Avg low-freq energy frac,Avg high-freq energy frac
+Classical (final hidden layer),4,0.8358,0.1642
+QAPINN (Qlayer),4,0.8579,0.1421

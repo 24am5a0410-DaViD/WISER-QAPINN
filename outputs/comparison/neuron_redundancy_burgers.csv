@@ -1,0 +1,3 @@
+PDE,Model,Neurons/Qubits,Avg |pairwise corr|
+Burgers',Classical (final hidden layer),4,0.6264
+Burgers',QAPINN (Qlayer),4,0.5431

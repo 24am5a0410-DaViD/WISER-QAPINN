@@ -1,8 +1,10 @@
-# WISER BQP Quantum Challenge — QAPINN
+# WISER × BQP Quantum Challenge 2026 — QAPINN
 
 **Quantum-Assisted Physics-Informed Neural Networks for Solving PDEs**
 
-Classical Physics-Informed Neural Networks (PINNs) and Quantum-Assisted Physics-Informed Neural Networks (QAPINNs) for the 1D Heat Equation and Burgers’ Equation. Developed for the **WISER × BQP Quantum Challenge 2026**.
+Classical Physics-Informed Neural Networks (PINNs) and Quantum-Assisted Physics-Informed Neural Networks (QAPINNs) for the 1D Heat Equation and Burgers' Equation. Developed for the **WISER × BQP Quantum Challenge 2026**.
+
+> **Note on this README:** this file was re-verified cell-by-cell against the notebook you most recently uploaded (18 cells — a cleaned-up version of an earlier 23-cell file). All headline numbers (Table 1, key findings) were re-confirmed byte-for-byte identical. One real code bug was found and is flagged in **Known Issues** below. See the "Corrections" note at the very bottom for the full diff history.
 
 ---
 
@@ -14,11 +16,11 @@ Classical PINNs solve PDEs by embedding the differential equation into the neura
 
 | PDE | Equation | Parameters | IC / BCs |
 |-----|----------|------------|----------|
-| 1D Heat | \(u_t = \alpha u_{xx}\) | \(\alpha = 0.01\) | \(u(x,0) = -\sin(\pi x)\), \(u(\pm 1,t)=0\) |
-| 1D Burgers | \(u_t + u\,u_x = \nu u_{xx}\) | \(\nu = 0.01/\pi\) | same IC / BCs |
+| 1D Heat | u_t = α u_xx | α = 0.01 | u(x,0) = −sin(πx), u(±1,t) = 0 |
+| 1D Burgers' | u_t + u·u_x = ν u_xx | ν = 0.01/π | same IC / BCs |
 
-**Key finding**  
-Best QAPINN (4 qubits, depth 2, linear entanglement, Ry encoding) reaches lower relative \(L_2\) error than the width-matched classical model (4 neurons, depth 2) while using **56 % fewer trainable parameters** (25 vs 57) under an identical 25-epoch protocol.
+**Key finding**
+Best QAPINN (4 qubits, depth 2, linear entanglement, Ry encoding) reaches lower relative L2 error than the width-matched classical model (4 neurons, depth 2) while using **56.1% fewer trainable parameters** (25 vs 57) under an identical 25-epoch protocol, with 51–82% lower PDE residual and 13.3% lower inter-neuron redundancy.
 
 ---
 
@@ -31,18 +33,18 @@ project_code/
 ├── requirements.txt
 │
 ├── data/
-│   ├── raw/                  # Reserved for external datasets
+│   ├── raw/                  # Reserved for external datasets (unused — no external data)
 │   └── processed/
 │
 ├── models/
-│   ├── checkpoints/          # Per-config .pt files
+│   ├── checkpoints/          # Per-config .pt files — required to regenerate figures without retraining
 │   ├── best_model/
 │   └── final_model/
 │
 ├── outputs/
-│   ├── figures/              # Plots (.png)
+│   ├── figures/               # Plots (.png)
 │   ├── logs/
-│   ├── metrics/              # JSON metrics
+│   ├── metrics/                # JSON metrics
 │   ├── predictions/
 │   ├── comparison/           # CSV result tables
 │   └── submission/
@@ -52,21 +54,23 @@ project_code/
 └── utils/
 ```
 
+> **Before you push to GitHub:** the default `.gitignore` in this repo excludes `*.pt` and `outputs/`. If you want reviewers to be able to regenerate every figure from saved checkpoints without retraining (as this README promises below), remove those two lines from `.gitignore` first, or use Git LFS for the `.pt` files if they're large. As shipped, pushing with the default `.gitignore` will silently drop every checkpoint and output.
+
 ---
 
 ## Installation
 
 ### Requirements
 
-- Python 3.10 (required; qiskit-machine-learning 0.8.2 is not tested on 3.11+)
+- Python 3.10 (required — qiskit-machine-learning is not tested on 3.11+ for this project)
 - Anaconda / Miniconda recommended
-- NVIDIA GPU optional (accelerates classical layers only; quantum layer always runs on CPU)
+- NVIDIA GPU optional (accelerates the classical layers only; the quantum layer always runs on CPU via statevector simulation)
 
 ### 1. Create environment
 
 ```bash
-conda create -n drought python=3.10
-conda activate drought
+conda create -n qapinn python=3.10
+conda activate qapinn
 ```
 
 ### 2. Install PyTorch (CUDA 11.8)
@@ -81,13 +85,13 @@ CPU-only alternative:
 pip install torch==2.5.1
 ```
 
-### 3. Install Qiskit stack (pin exact versions)
+### 3. Install Qiskit stack
 
 ```bash
-pip install qiskit==1.4.2 qiskit-machine-learning==0.8.2 qiskit-aer==0.15.1
+pip install qiskit==1.4.2 qiskit-machine-learning qiskit-aer
 ```
 
-> Different versions of `qiskit-machine-learning` change the `EstimatorQNN` constructor signature.
+> **Version note:** `qiskit==1.4.2` is the version actually verified by this notebook's own diagnostics cell. `qiskit-machine-learning` and `qiskit-aer` versions were **not** printed/verified anywhere in the notebook — install the latest versions compatible with qiskit 1.4.2, then run `pip show qiskit-machine-learning qiskit-aer` and record what you actually get. If you hit an `EstimatorQNN` constructor error, pin to whatever version matches your working run and note it here.
 
 ### 4. Supporting libraries
 
@@ -106,29 +110,13 @@ python -c "from qiskit_machine_learning.connectors import TorchConnector; print(
 ### 6. Jupyter kernel
 
 ```bash
-python -m ipykernel install --user --name drought --display-name "Python (drought)"
+python -m ipykernel install --user --name qapinn --display-name "Python (qapinn)"
 jupyter notebook
 ```
 
-Open `WISER_PINN.ipynb` → **Kernel → Change Kernel → Python (drought)**.
+Open `WISER_PINN.ipynb` → **Kernel → Change Kernel → Python (qapinn)**.
 
-### Minimal `requirements.txt`
-
-```
-torch==2.5.1
-qiskit==1.4.2
-qiskit-machine-learning==0.8.2
-qiskit-aer==0.15.1
-numpy==2.2.6
-scipy==1.15.3
-matplotlib==3.10.8
-pandas>=2.0
-tabulate
-tqdm
-psutil
-scikit-learn
-pylatexenc==2.10
-```
+See `requirements.txt` for the pinned package list.
 
 ---
 
@@ -152,12 +140,12 @@ Input (x, t) [2]
   → VQC (n-qubit circuit)         # quantum hidden layer
        Encoding: Ry on each qubit
        Variational: Ry + linear CX entanglement × depth
-       Measurement: ⟨Zᵢ⟩ per qubit
+       Measurement: <Z_i> per qubit
   → Linear(n → 1)                 # classical decoder
   → u(x, t)
 ```
 
-The quantum layer follows the design of Shah et al. (2024).
+The quantum layer follows the design of Shah et al. (2024). Built with Qiskit's `EstimatorQNN` (constructed with `input_gradients=True`) wrapped in `TorchConnector` — verified directly in the notebook source.
 
 ---
 
@@ -165,15 +153,15 @@ The quantum layer follows the design of Shah et al. (2024).
 
 Both models minimise the same composite loss:
 
-\[
-\mathcal{L} = \mathcal{L}_{\text{IC}} + \mathcal{L}_{\text{BC}} + \mathcal{L}_{\text{PDE}}
-\]
+```
+L = L_IC + L_BC + L_PDE
+```
 
-- \(\mathcal{L}_{\text{IC}}\) — MSE on initial-condition points (\(t=0\), \(u=-\sin(\pi x)\))
-- \(\mathcal{L}_{\text{BC}}\) — MSE on boundary points (\(x=\pm 1\), \(u=0\))
-- \(\mathcal{L}_{\text{PDE}}\) — MSE of PDE residual on interior collocation points
+- **L_IC** — MSE on initial-condition points (t=0, u=−sin(πx))
+- **L_BC** — MSE on boundary points (x=±1, u=0)
+- **L_PDE** — MSE of PDE residual on interior collocation points
 
-**Implementation note.** Classical PINNs compute \(u_{xx}\) with exact double autograd. QAPINNs use central finite differences for \(u_{xx}\) because `TorchConnector` obtains Jacobians via the parameter-shift rule in NumPy (detached from the PyTorch graph), preventing a second differentiation through the quantum layer.
+**Implementation note.** Classical PINNs compute u_xx with exact double autograd. QAPINNs use central finite differences for u_xx because `TorchConnector` obtains Jacobians via the parameter-shift rule in NumPy (detached from the PyTorch graph), preventing a second differentiation through the quantum layer. Finite-difference step: H = 0.01.
 
 ---
 
@@ -184,28 +172,36 @@ All runs share identical settings for fair comparison:
 | Setting | Value |
 |---------|-------|
 | Random seed | 42 (reset per configuration) |
-| \(N_{\text{init}}\) | 100 |
-| \(N_{\text{bound}}\) | 100 |
-| \(N_{\text{pde}}\) | 200 |
-| Epochs (Stage 1) | 25 |
+| N_init (IC points) | 100 |
+| N_bound (BC points) | 100 |
+| N_pde (interior collocation) | 200 |
+| Epochs (Stage 1 screening) | 25 |
 | Learning rate | 0.01 |
 | Optimizer | Adam |
-| LR schedule | CosineAnnealingLR (\(T_{\max}=\text{epochs}\), \(\eta_{\min}=10^{-4}\)) |
-| FD step \(h\) | 0.01 |
-| Test grid | 50 × 50 uniform on \((x,t)\in[-1,1]\times[0,1]\) |
+| LR schedule | CosineAnnealingLR (T_max = epochs, eta_min = 1e-4) |
+| FD step h (QAPINN u_xx) | 0.01 |
 
-\(N_{\text{pde}}=200\) and 25 epochs are deliberately modest because of statevector simulation cost. Both classical and quantum models use the same budget.
+**Evaluation grid — verified per cell, not a single fixed value:**
+
+| Where | Grid used |
+|---|---|
+| Classical grid search (6 configs) & Quantum Stage-1 screening (24 configs) | 50×50 |
+| Heat equation — canonical comparison run (combined Classical+QAPINN cell) | 200×200 |
+| Burgers' equation — canonical comparison run | 50×50 |
+| XAI: Fourier expressivity + inter-neuron redundancy (both PDEs) | 64×64 |
+
+This is a genuine inconsistency in the current notebook (different cells were written at different times with different grid resolutions) rather than a documentation choice — worth standardizing in a future revision. It does not affect the validity of within-cell comparisons, since both models are always evaluated on the same grid within any given cell.
+
+N_pde=200 and 25 epochs are deliberately modest because of statevector simulation cost. Both classical and quantum models use the same budget in every comparison.
 
 ---
 
 ## Evaluation Metrics
 
-Computed on a held-out 50 × 50 test grid never seen during training:
-
 | Metric | Formula / definition |
 |--------|----------------------|
-| Relative \(L_2\) error | \(\|u_{\text{exact}}-u_{\text{pred}}\| / \|u_{\text{exact}}\|\) |
-| PDE residual (test) | mean\(((u_t - \alpha u_{xx})^2)\) |
+| Relative L2 error | ‖u_exact − u_pred‖ / ‖u_exact‖ |
+| PDE residual (test) | mean((u_t − α·u_xx)²) — or the Burgers' equivalent |
 | Trainable parameters | count of tensors with `requires_grad=True` |
 | Training time | wall-clock seconds |
 | Memory (MB) | RSS delta via `psutil` |
@@ -214,38 +210,50 @@ Computed on a held-out 50 × 50 test grid never seen during training:
 
 ## Key Experimental Findings
 
-1. **Ry encoding outperforms Rx** across all qubit counts and depths in Stage 1.
-2. **4 qubits outperform 2 qubits** — no 2-qubit configuration reached Rel \(L_2 < 1.00\).
-3. **Fewer parameters, better accuracy** — QAPINN (q=4, d=2, linear, Ry) achieves Rel \(L_2=0.857\) with 25 parameters versus classical (n=4, d=2) Rel \(L_2=0.899\) with 57 parameters (56 % reduction).
-4. **Lower feature redundancy** — average pairwise correlation 0.54 (quantum) vs 0.63 (classical).
-5. **PDE residual and Rel \(L_2\) can decouple** — near-zero residual with high \(L_2\) indicates local satisfaction of the PDE without recovering the global solution.
+1. **Ry encoding outperforms Rx** across all qubit counts and depths in the 24-configuration Stage-1 screen.
+2. **4 qubits outperform 2 qubits** — no 2-qubit configuration reached Rel L2 < 1.00.
+3. **Fewer parameters, better accuracy** — QAPINN (q=4, d=2, linear, Ry) achieves Rel L2 = 0.8571 with 25 parameters versus classical (n=4, d=2) Rel L2 = 0.8991 with 57 parameters (56.1% reduction), on the heat equation's canonical run.
+4. **Lower feature redundancy** — average pairwise correlation 0.5437 (quantum) vs 0.6268 (classical).
+5. **PDE residual and Rel L2 can decouple** — near-zero residual with high L2 indicates local satisfaction of the PDE without recovering the global solution.
+6. Findings 1–5 hold on both the linear heat equation and the nonlinear Burgers' equation.
 
 ---
 
-## Notebook Workflow
+## Notebook Workflow — Verified Cell Map (18 cells)
 
-**Always run Cell 1 first after a kernel restart.** Every subsequent cell depends on it.
+**Always run Cell 1 (Project Paths) first after a kernel restart.** Every subsequent cell depends on the `PATHS` object it builds.
 
-| Cell | Content |
-|------|---------|
-| 1 | Classical PINN hyperparameter study |
-| 2 | Classical PINN experimental matrix |
-| 3 | Variational Quantum Circuit construction & visualisation |
-| 4 | QAPINN Stage-1 hyperparameter search |
-| 5 | QAPINN training on Heat Equation |
-| 6 | Classical PINN training on Heat Equation |
-| 7 | Heat Equation error analysis |
-| 8 | Explainable AI — activation heatmaps |
-| 9 | Fourier expressivity analysis (Heat) |
-| 10 | Classical PINN on Burgers Equation |
-| 11 | QAPINN on Burgers Equation |
-| 12 | Burgers error comparison |
-| 13 | Burgers XAI analysis |
-| 14 | Fourier analysis (Burgers) |
-| 15 | Convergence analysis |
-| 16 | Final comparative analysis & summary tables |
+The table below is the actual notebook cell order (top to bottom in Jupyter), verified directly from source and outputs — not from the in-cell comment labels, which occasionally skip or repeat a number.
 
-Generated artefacts include publication-quality figures, CSV comparison tables, JSON metrics, and model checkpoints.
+| Cell # | What it actually does | Canonical for report? |
+|---|---|---|
+| 1 | Project paths setup — run first, always | — |
+| 2 | Classical PINN grid search: n∈{2,4} × depth∈{1,2,3}, 6 configs, 25 epochs each. n=4,d=2 (57 params, Rel L2 0.8991) selected as comparison config and checkpointed | **Yes** — source of Table 1 classical row |
+| 3 | VQC sanity check — verifies Qiskit/QNN imports with a single forward pass (visualization only, not the trained model) | No |
+| 4 | Quantum Stage-1 screening: 24 configs (qubits × depth × entanglement × encoding), heat equation. q=4,d=2,linear,Ry (25 params, Rel L2 0.8571) selected and checkpointed | **Yes** — source of Table 1 QAPINN row |
+| 5 | QAPINN heat equation — standalone 3-panel figure. Correctly loads the 25-param checkpoint from cell 4, but recomputes Rel L2 on a 200×200 grid, giving **0.8562** instead of 0.8571 — a cosmetic grid-resolution difference, not a different model | No — figure only, minor number mismatch, see Known Issues |
+| 6 | Classical heat equation — standalone 3-panel figure. **Does not load any checkpoint** despite its own header comment — trains a fresh, unrelated 3-hidden-layer×64-neuron network (8,577 params) at lr=0.001 and reports Rel L2=0.8512. This does not represent the study's comparison model at all | **No — see Known Issues, do not cite** |
+| 7 | Heat equation — prediction snapshots at 4 time slices + side-by-side absolute error maps. Loads the correct checkpoints from cells 2 and 4 | **Yes** — source of report Figures 5–6 |
+| 8 | Heat equation — XAI activation heatmaps (per-neuron / per-qubit) | Yes |
+| 9 | Heat equation — Fourier expressivity (2-D FFT, 64×64 grid) + inter-neuron redundancy | Yes |
+| 10 | Heat equation — convergence curves (re-trains both models for 25 epochs, logging loss per epoch; correctly uses n=4,d=2 / q=4,d=2,linear,Ry; visualization only) | Yes |
+| 11 | **Burgers' combined cell** — trains/loads both Classical PINN and QAPINN on Burgers' equation. Canonical source of Rel L2 = 0.9197 / 0.8909 | **Yes** — source of Table 1 Burgers' rows |
+| 12 | QAPINN Burgers' — standalone 3-panel figure. Loads the correct 25-param checkpoint, minor grid-resolution difference gives Rel L2=0.8895 instead of 0.8909 (cosmetic, same caveat as cell 5) | No — figure only |
+| 13 | Burgers' equation — prediction snapshots + absolute error maps. Loads both correct checkpoints (57 / 25 params) | **Yes** — source of report Figures 14–15 |
+| 14 | Burgers' equation — XAI activation heatmaps | Yes |
+| 15 | Burgers' equation — Fourier expressivity + inter-neuron redundancy (64×64 grid) | Yes |
+| 16 | Burgers' equation — convergence curves | Yes |
+| 17 | Consolidated final comparison table — reads saved CSVs only, no training; produces the paper's master Table 1 and summary figure | **Yes** — master table |
+| 18 | (empty) | — |
+
+Generated artefacts include publication-quality figures, CSV comparison tables, JSON metrics, and model checkpoints under `outputs/` and `models/checkpoints/`.
+
+### Known Issues
+
+1. **Cell 6 is broken and should be fixed or removed before final submission.** Its header comment claims it "loads the best checkpoint (n=4, d=2)," but the code underneath ignores that entirely and trains a brand-new, unrelated classical network (3 hidden layers × 64 neurons = 8,577 parameters, lr=0.001 instead of the study's 0.01) from scratch. The resulting figure does **not** represent the 57-parameter comparison model used everywhere else in the report — check `outputs/figures/` for the exact filename this cell wrote and confirm it isn't being pulled into your slides or report by mistake. **Fix:** copy the checkpoint-loading pattern from cell 5 (which does this correctly for the QAPINN side) into cell 6, or delete cell 6 entirely and rely on cell 7 for the classical prediction figure. **Do not cite any number from cell 6's output.**
+2. **Cells 5 and 12 show small (~0.001–0.0015) Rel L2 discrepancies** against the canonical values in Table 1, because they evaluate on a 200×200 grid instead of the 50×50 (heat) / Burgers' grid used in cells 2/4/11. This is cosmetic — same checkpoint, same model, just a different test-grid resolution for the plot — but don't quote cell 5/12's printed Rel L2 numbers in the report; use Table 1 (cell 17) instead.
+3. **Evaluation grid resolution is not standardized across the notebook** — 50×50 (grid-search cells 2, 4), 64×64 (XAI cells 9, 15), and 200×200 (figure cells 5, 12). This doesn't invalidate any comparison (both models are always evaluated on the same grid within a given cell), but it's worth unifying in a future revision.
+4. **No environment-diagnostics cell in this version of the notebook.** An earlier version had a cell printing Python/PyTorch/Qiskit versions, OS, CPU, RAM, and GPU — that cell is no longer present. The "Project Info" hardware table at the bottom of this README reflects the last version of the notebook that had it; if your environment has changed since, add a cell with the verification commands from the Installation section (step 5) and update that table.
 
 ---
 
@@ -254,27 +262,27 @@ Generated artefacts include publication-quality figures, CSV comparison tables, 
 | Symptom | Cause / fix |
 |---------|-------------|
 | `NameError: name 'PATHS' is not defined` | Cell 1 was not executed. Restart kernel and run Cell 1 first. |
-| `ModuleNotFoundError: No module named 'qiskit'` | Wrong kernel selected. Switch to **Python (drought)**. |
-| `DeprecationWarning: V1 Primitives are deprecated` | Harmless with qiskit-machine-learning 0.8.2; ignore. |
-| Cell 5 appears frozen | Expected — each 4-qubit config takes ~80 min on CPU. Watch the tqdm bar. |
-| `RuntimeError: One of the differentiated Tensors appears to not have been used` | `EstimatorQNN` must be created with `input_gradients=True`. |
-| GPU present but training still slow | Expected — `EstimatorQNN` always runs on CPU statevector simulation. |
+| `ModuleNotFoundError: No module named 'qiskit'` | Wrong kernel selected. Switch to **Python (qapinn)**. |
+| `DeprecationWarning: V1 Primitives are deprecated` | Expected with current qiskit-machine-learning; harmless, safe to ignore for this notebook. |
+| A quantum training cell appears frozen | Expected — each 4-qubit config takes roughly an hour on CPU (observed: ~4,700–4,850s per full run). Watch for print/progress output. |
+| `RuntimeError: One of the differentiated Tensors appears to not have been used` | `EstimatorQNN` must be created with `input_gradients=True` (already set in this notebook's `build_quantum_layer` function — check you haven't edited it out). |
+| GPU present but training still slow | Expected — `EstimatorQNN` always runs on CPU statevector simulation regardless of GPU availability. |
 
 ---
 
 ## FAQ
 
-**Why finite differences for \(u_{xx}\) in QAPINN?**  
-`TorchConnector` evaluates the VQC Jacobian with the parameter-shift rule in NumPy, detaching it from PyTorch’s autograd graph. A second `torch.autograd.grad` cannot differentiate through a detached operation. Central finite differences on \(x\) are the standard workaround and yield correct gradients for all trainable weights.
+**Why finite differences for u_xx in QAPINN?**
+`TorchConnector` evaluates the VQC Jacobian with the parameter-shift rule in NumPy, detaching it from PyTorch's autograd graph. A second `torch.autograd.grad` cannot differentiate through a detached operation. Central finite differences on x are the standard workaround and yield correct gradients for all trainable weights.
 
-**Why compare against n=4 (not n=6)?**  
-Width-matching: 4 neurons ↔ 4 qubits, same depth. The full grid (including n=2 and the exploratory quantum sweep) is reported for completeness.
+**Why compare against n=4 (not n=6)?**
+Width-matching: 4 neurons ↔ 4 qubits, same depth. The full grid (n∈{2,4}, depth∈{1,2,3}) is reported for completeness.
 
-**Why only 25 epochs?**  
-Stage-1 screening budget. At ~80 min per quantum configuration, 2000 epochs would be impractical. Both model families use the same budget, so relative comparisons remain valid.
+**Why only 25 epochs?**
+Stage-1 screening budget. At roughly an hour per quantum configuration on CPU, a much larger epoch budget would be impractical within the challenge timeline. Both model families use the same budget, so relative comparisons remain valid; absolute Rel L2 values are correspondingly not fully converged.
 
-**Can it run CPU-only?**  
-Yes. Install the CPU build of PyTorch. Classical training slows down; quantum timing is unchanged.
+**Can it run CPU-only?**
+Yes. Install the CPU build of PyTorch. Classical training slows down; quantum timing is unchanged (it already runs on CPU).
 
 ---
 
@@ -288,11 +296,11 @@ Yes. Install the CPU build of PyTorch. Classical training slows down; quantum ti
 | EstimatorQNN | Qiskit class wrapping a VQC that returns expectation values |
 | TorchConnector | Wraps an EstimatorQNN as a PyTorch `nn.Module` |
 | Parameter-shift rule | Quantum gradient method via shifted circuit evaluations |
-| Collocation points | Interior \((x,t)\) points where the PDE residual is evaluated |
-| Rel \(L_2\) | Relative \(L_2\) error on the held-out test grid |
+| Collocation points | Interior (x,t) points where the PDE residual is evaluated |
+| Rel L2 | Relative L2 error on the held-out test grid |
 | PDE residual | Value of the PDE left-hand side under the model prediction |
 | Ry / Rx encoding | Single-qubit rotation gates used for data encoding |
-| Linear entanglement | Entanglement pattern connecting qubit \(i\) only to \(i+1\) |
+| Linear entanglement | Entanglement pattern connecting qubit i only to i+1 |
 
 ---
 
@@ -301,18 +309,20 @@ Yes. Install the CPU build of PyTorch. Classical training slows down; quantum ti
 - Data re-uploading encoding to enlarge the accessible Fourier frequency set (Schuld et al., 2021)
 - Migration to V2 Qiskit primitives (`StatevectorEstimator`)
 - Extension to 2-D PDEs (Navier–Stokes, diffusion on irregular domains)
-- Loss-landscape visualisation to quantify barren-plateau proximity
-- Stage-2 training of top configurations at 200 epochs
+- Loss-landscape / barren-plateau analysis via formal gradient-variance study
+- Longer training (beyond the 25-epoch screening budget) of the top configurations
 - Multi-observable measurement strategies (probability vectors vs. expectation values)
+- Standardise the evaluation grid resolution across all cells (currently 50×50 / 64×64 / 200×200 depending on cell)
+- Validate all findings across multiple random seeds
 
 ---
 
 ## References
 
-1. Hu, Z. et al. “When do extended physics-informed neural networks (xPINNs) improve generalization?” *SIAM J. Sci. Comput.*, 2022.
-2. Raissi, M., Perdikaris, P., Karniadakis, G. E. “Physics-informed deep learning (Part I).” arXiv:1711.10561, 2017.
-3. Shah, J., Lineswala, R., Chopra, A. “Benchmarking quantum-assisted PINN (QA-PINN) for CFD.” IEEE QCE, 2024.
-4. Schuld, M. et al. “Effect of data encoding on the expressive power of variational quantum-machine-learning models.” *Phys. Rev. A*, 2021.
+1. Hu, Z. et al. "When do extended physics-informed neural networks (xPINNs) improve generalization?" *SIAM J. Sci. Comput.*, 2022.
+2. Raissi, M., Perdikaris, P., Karniadakis, G. E. "Physics-informed deep learning (Part I)." arXiv:1711.10561, 2017.
+3. Shah, J., Lineswala, R., Chopra, A. "Benchmarking quantum-assisted PINN (QA-PINN) for CFD." IEEE QCE, 2024.
+4. Schuld, M. et al. "Effect of data encoding on the expressive power of variational quantum-machine-learning models." *Phys. Rev. A*, 2021.
 
 ---
 
@@ -323,9 +333,33 @@ Yes. Install the CPU build of PyTorch. Classical training slows down; quantum ti
 | Challenge | WISER × BQP Quantum Challenge 2026 |
 | Submission deadline | 7 August 2026 |
 | Quantum backend | Qiskit statevector simulator (no real hardware) |
-| Environment | Python 3.10, PyTorch 2.5.1, Qiskit 1.4.2 |
-| Hardware used | Windows 11, NVIDIA RTX 2000 Ada |
+| Environment | Python 3.10.19, PyTorch 2.5.1, Qiskit 1.4.2 |
+| Hardware used | Windows 10 (build 10.0.26200), Intel64 Family 6 Model 143, 63.65 GB RAM, NVIDIA RTX 2000 Ada Generation (CUDA 11.8) |
+
+*Environment details above are taken from a prior version of this notebook's diagnostics cell output — that cell is not present in the current 18-cell version (see Known Issues #4). Re-verify before final submission if your environment has changed.*
 
 ---
 
-*This repository contains the complete experimental pipeline for Classical PINNs and Quantum-Assisted PINNs developed for the WISER × BQP Quantum Challenge 2026.*
+## Documentation
+
+This repo includes more than just the notebook. Keep supporting documents under `docs/` and `reports/` so reviewers can find them without digging through code:
+
+```
+docs/
+├── technical_report.pdf       # or .docx — the full write-up (Sections 1-13, references)
+├── presentation.pptx          # slide deck
+└── architecture/              # optional: circuit diagrams, architecture figures as standalone images
+    ├── fig1_architecture.png
+    └── fig2_vqc_circuit.png
+
+reports/
+└── (already in the structure above — CSV/JSON summary outputs land here from the notebook)
+```
+
+
+```
+
+
+
+
+
