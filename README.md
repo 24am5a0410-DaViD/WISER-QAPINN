@@ -69,8 +69,8 @@ project_code/
 ### 1. Create environment
 
 ```bash
-conda create -n qapinn python=3.10
-conda activate qapinn
+conda create -n drought python=3.10
+conda activate drought
 ```
 
 ### 2. Install PyTorch (CUDA 11.8)
