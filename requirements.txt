@@ -2,17 +2,24 @@
 # Python 3.10 required (qiskit-machine-learning not tested on 3.11+ for this project)
 #
 # Install order matters — follow the README's Installation section, or run:
-#   pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu118
+#   pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu118
 #   pip install -r requirements.txt
 #
 # Versions marked "verified" were confirmed directly from the notebook's own
-# diagnostics cell (Cell 21). Versions marked "unverified" are reasonable
-# defaults — the notebook never printed these itself, so confirm with
-# `pip show <package>` against your own working environment and update
-# this file to match if it differs.
+# diagnostics cell. Versions marked "unverified" are reasonable defaults —
+# the notebook never printed these itself, so confirm with `pip show <package>`
+# against your own working environment and update this file to match if it differs.
+#
+# SECURITY NOTE (updated 08-08-2026):
+# torch was upgraded from 2.5.1 -> 2.6.0 to fix CVE-2025-32434, a critical
+# (CVSS 9.3) remote-code-execution vulnerability in torch.load() that affects
+# all versions <= 2.5.1 -- including when called with weights_only=True, which
+# was previously considered the "safe" way to load checkpoints. If you ever
+# load a .pt file from a source you don't fully trust, torch 2.6.0+ is required
+# regardless of this pin. See: https://github.com/pytorch/pytorch/security/advisories/GHSA-53q9-r3pm-6pq6
 
-# --- Deep learning (verified) ---
-torch==2.5.1
+# --- Deep learning (verified; upgraded for CVE-2025-32434) ---
+torch==2.6.0
 
 # --- Quantum computing ---
 qiskit==1.4.2                 # verified

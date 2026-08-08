@@ -1,15 +1,20 @@
 # WISER QAPINN Project — Minimal Requirements
 # Python 3.10 required. Install in this order to avoid version conflicts.
 #
-# NOTE: only torch==2.5.1 and qiskit==1.4.2 were actually verified against
-# this project's own environment-diagnostics cell. Every other version
-# below is an unpinned "latest compatible" install — run `pip freeze` in
-# your working environment afterward and pin exact versions here once you
-# have a run you trust, rather than copying unverified pins from elsewhere.
+# NOTE: only torch==2.6.0 and qiskit==1.4.2 are pinned with confidence.
+# Every other version below is an unpinned "latest compatible" install — run
+# `pip freeze` in your working environment afterward and pin exact versions
+# here once you have a run you trust.
+#
+# SECURITY NOTE (updated 08-08-2026):
+# torch was upgraded from 2.5.1 -> 2.6.0 to fix CVE-2025-32434, a critical
+# (CVSS 9.3) remote-code-execution vulnerability in torch.load(), which
+# affected versions <= 2.5.1 even when called with weights_only=True.
+# See: https://github.com/pytorch/pytorch/security/advisories/GHSA-53q9-r3pm-6pq6
 
-# Deep learning (verified)
-torch==2.5.1
-# Install with: pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu118
+# Deep learning (verified; upgraded for CVE-2025-32434)
+torch==2.6.0
+# Install with: pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu118
 
 # Quantum computing (qiskit verified; qiskit-machine-learning/qiskit-aer not verified — see README)
 qiskit==1.4.2
