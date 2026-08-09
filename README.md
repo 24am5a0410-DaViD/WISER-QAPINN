@@ -4,7 +4,6 @@
 
 Classical Physics-Informed Neural Networks (PINNs) and Quantum-Assisted Physics-Informed Neural Networks (QAPINNs) for the 1D Heat Equation and Burgers' Equation. Developed for the **WISER × BQP Quantum Challenge 2026**.
 
-> **Note on this README:** this file was re-verified cell-by-cell against the notebook you most recently uploaded (18 cells — a cleaned-up version of an earlier 23-cell file). All headline numbers (Table 1, key findings) were re-confirmed byte-for-byte identical. One real code bug was found and is flagged in **Known Issues** below. See the "Corrections" note at the very bottom for the full diff history.
 
 ---
 
